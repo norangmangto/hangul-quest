@@ -53,11 +53,12 @@ function LangPill() {
 function HomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setMyName, setMyId, setRoomState } = useGameStore();
+  const { setMyName, setMyId } = useGameStore();
   const t = useT();
 
   const prefilledCode = searchParams.get('code') ?? '';
-  const [screen, setScreen] = useState<Screen>('menu');
+  const initialScreen = searchParams.get('screen') === 'multi' ? 'multi' : 'menu';
+  const [screen, setScreen] = useState<Screen>(initialScreen);
   const [roomCode, setRoomCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -76,10 +77,9 @@ function HomeContent() {
     const go = () => {
       setMyId(socket.id!);
       setMyName('Host');
-      socket.once('room:state', setRoomState);
       socket.emit('room:create', { hostName: 'Host' }, (res) => {
         setLoading(false);
-        if ('error' in res) { socket.off('room:state', setRoomState); setError(res.error); return; }
+        if ('error' in res) { setError(res.error); return; }
         localStorage.setItem(`rct:${res.roomId}`, res.reconnectToken);
         router.push(`/room/${res.roomId}`);
       });

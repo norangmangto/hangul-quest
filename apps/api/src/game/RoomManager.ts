@@ -191,6 +191,13 @@ export class RoomManager {
     this.broadcast(room);
   }
 
+  forceClose(roomId: string, requesterId: string): boolean {
+    const room = this.rooms.get(roomId);
+    if (!room || room.hostId !== requesterId) return false;
+    this.closeRoom(roomId);
+    return true;
+  }
+
   kickPlayer(roomId: string, requesterId: string, targetId: string): { ok: true } | { ok: false; error: string } {
     const room = this.rooms.get(roomId);
     if (!room) return { ok: false, error: 'Room not found' };

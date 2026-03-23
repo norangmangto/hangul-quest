@@ -29,7 +29,12 @@ function cleanTokensForRoom(roomId: string): void {
   }
 }
 
-const rooms = new RoomManager(broadcastState, cleanTokensForRoom);
+function onRoomClose(roomId: string): void {
+  io.to(roomId).emit('room:closed', { message: 'The host closed the room' });
+  cleanTokensForRoom(roomId);
+}
+
+const rooms = new RoomManager(broadcastState, onRoomClose);
 
 // Map socket.id → { roomId, playerId } for fast lookup on disconnect
 const socketMeta = new Map<string, { roomId: string; playerId: string }>();
@@ -105,6 +110,14 @@ io.on('connection', (socket) => {
     playerToSocket.delete(playerId);
     socket.leave(roomId);
     rooms.leaveRoom(roomId, playerId);
+  });
+
+  socket.on('room:close', ({ roomId }) => {
+    const meta = socketMeta.get(socket.id);
+    if (meta) socketMeta.delete(socket.id);
+    playerToSocket.delete(playerId);
+    socket.leave(roomId);
+    rooms.forceClose(roomId, playerId);
   });
 
   socket.on('room:start', ({ roomId }, ack) => {

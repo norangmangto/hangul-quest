@@ -14,6 +14,7 @@ export type ClientToServerEvents = {
     ack: (res: { ok: true; reconnectToken: string } | { error: string }) => void
   ) => void;
   'room:leave': (payload: { roomId: string }) => void;
+  'room:close': (payload: { roomId: string }) => void;
   'room:start': (
     payload: { roomId: string },
     ack: (res: { ok: boolean } | { error: string }) => void
@@ -35,5 +36,6 @@ export type ClientToServerEvents = {
 export type ServerToClientEvents = {
   'room:state': (state: RoomStateDTO) => void;
   'error:event': (payload: { message: string }) => void;
+  'room:closed': (payload: { message: string }) => void;
   'reaction:broadcast': (payload: { playerId: string; playerName: string; emoji: string }) => void;
 };

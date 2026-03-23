@@ -242,7 +242,6 @@ function HostLobby({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: st
   const [gameMode, setGameMode] = useState<GameSettings['gameMode']>(state.settings.gameMode ?? 'standard');
   const [inputMode, setInputMode] = useState<GameSettings['inputMode']>(state.settings.inputMode ?? 'buttons');
   const [copied, setCopied] = useState(false);
-  const [showAdv, setShowAdv] = useState(false);
 
   const upd = (p: Partial<GameSettings>) => socket.emit('room:settings:update', { roomId, settings: p });
   const start = () => socket.emit('room:start', { roomId }, (r) => { if ('error' in r) toast.error(r.error); });
@@ -276,20 +275,6 @@ function HostLobby({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: st
           </button>
         </div>
 
-        {/* Category — big emoji buttons */}
-        <div className="sky-card p-4 rounded-[2rem]">
-          <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-3 text-center">{t.category}</p>
-          <div className="grid grid-cols-3 gap-2">
-            {CATS.map(c => (
-              <button key={c.id} onClick={() => { setCat(c.id); upd({ category: c.id }); }}
-                className={`py-2 px-2 rounded-2xl font-black gummy-btn transition-all flex flex-row items-center justify-center gap-2 ${cat === c.id ? 'bg-yellow-400 text-slate-900 ring-2 ring-yellow-300' : 'bg-white/15 text-white'}`}>
-                <span className="text-2xl leading-none">{c.emoji}</span>
-                <span className="text-xs font-black leading-tight text-center">{t.cat_label(c.id).replace(/^\S+\s/, '')}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Players */}
         <div className="sky-card p-4 rounded-[2rem]">
           <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-3 text-center">
@@ -314,54 +299,66 @@ function HostLobby({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: st
           </div>
         </div>
 
-        {/* Advanced settings toggle */}
-        <button onClick={() => setShowAdv(v => !v)} className="text-white/60 hover:text-white text-base font-black text-center kid-label">
-          {t.settings} {showAdv ? '▲' : '▼'}
-        </button>
+        {/* Settings — always expanded */}
+        <div className="sky-card p-4 rounded-[2rem] flex flex-col gap-4">
+          <p className="text-white/70 text-sm font-black uppercase tracking-widest text-center">{t.settings}</p>
 
-        {showAdv && (
-          <div className="sky-card p-4 rounded-[2rem] flex flex-col gap-4">
-            {/* Game mode */}
-            <div>
-              <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.game_mode}</p>
-              <div className="flex gap-2">
-                {(['standard', 'teams', 'elimination'] as const).map(m => (
-                  <button key={m} onClick={() => { setGameMode(m); upd({ gameMode: m }); }}
-                    className={`flex-1 py-3 rounded-2xl font-black text-sm gummy-btn ${gameMode === m ? 'bg-yellow-400 text-slate-900' : 'bg-white/15 text-white/70'}`}>
-                    {m === 'standard' ? t.mode_standard : m === 'teams' ? t.mode_teams : t.mode_elimination}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* Input mode */}
-            <div>
-              <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.answer_mode}</p>
-              <div className="flex gap-2">
-                {(['buttons', 'typed'] as const).map(m => (
-                  <button key={m} onClick={() => { setInputMode(m); upd({ inputMode: m }); }}
-                    className={`flex-1 py-3 rounded-2xl font-black text-sm gummy-btn ${inputMode === m ? 'bg-yellow-400 text-slate-900' : 'bg-white/15 text-white/70'}`}>
-                    {m === 'buttons' ? t.mode_buttons : t.mode_typed}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* Rounds & time sliders */}
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <p className="text-white/70 text-sm font-black text-center">{t.rounds_label(rounds)}</p>
-                <input type="range" min={5} max={30} step={5} value={rounds} onChange={e => { setRounds(+e.target.value); upd({ totalRounds: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
-              </div>
-              <div className="flex-1">
-                <p className="text-white/70 text-sm font-black text-center">{t.time_label(time)}</p>
-                <input type="range" min={10} max={30} step={5} value={time} onChange={e => { setTime(+e.target.value); upd({ timeLimit: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
-              </div>
-            </div>
-            <div>
-              <p className="text-white/70 text-sm font-black text-center">{t.auto_advance_label(autoAdv)}</p>
-              <input type="range" min={0} max={10} step={1} value={autoAdv} onChange={e => { setAutoAdv(+e.target.value); upd({ autoAdvanceDelay: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
+          {/* Category */}
+          <div>
+            <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.category}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {CATS.map(c => (
+                <button key={c.id} onClick={() => { setCat(c.id); upd({ category: c.id }); }}
+                  className={`py-2 px-2 rounded-2xl font-black gummy-btn transition-all flex flex-row items-center justify-center gap-2 ${cat === c.id ? 'bg-yellow-400 text-slate-900 ring-2 ring-yellow-300' : 'bg-white/15 text-white'}`}>
+                  <span className="text-2xl leading-none">{c.emoji}</span>
+                  <span className="text-xs font-black leading-tight text-center">{t.cat_label(c.id).replace(/^\S+\s/, '')}</span>
+                </button>
+              ))}
             </div>
           </div>
-        )}
+
+          {/* Game mode */}
+          <div>
+            <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.game_mode}</p>
+            <div className="flex gap-2">
+              {(['standard', 'teams', 'elimination'] as const).map(m => (
+                <button key={m} onClick={() => { setGameMode(m); upd({ gameMode: m }); }}
+                  className={`flex-1 py-3 rounded-2xl font-black text-sm gummy-btn ${gameMode === m ? 'bg-yellow-400 text-slate-900' : 'bg-white/15 text-white/70'}`}>
+                  {m === 'standard' ? t.mode_standard : m === 'teams' ? t.mode_teams : t.mode_elimination}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Answer mode */}
+          <div>
+            <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.answer_mode}</p>
+            <div className="flex gap-2">
+              {(['buttons', 'typed'] as const).map(m => (
+                <button key={m} onClick={() => { setInputMode(m); upd({ inputMode: m }); }}
+                  className={`flex-1 py-3 rounded-2xl font-black text-sm gummy-btn ${inputMode === m ? 'bg-yellow-400 text-slate-900' : 'bg-white/15 text-white/70'}`}>
+                  {m === 'buttons' ? t.mode_buttons : t.mode_typed}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Rounds & time sliders */}
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <p className="text-white/70 text-sm font-black text-center">{t.rounds_label(rounds)}</p>
+              <input type="range" min={5} max={30} step={5} value={rounds} onChange={e => { setRounds(+e.target.value); upd({ totalRounds: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
+            </div>
+            <div className="flex-1">
+              <p className="text-white/70 text-sm font-black text-center">{t.time_label(time)}</p>
+              <input type="range" min={10} max={30} step={5} value={time} onChange={e => { setTime(+e.target.value); upd({ timeLimit: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
+            </div>
+          </div>
+          <div>
+            <p className="text-white/70 text-sm font-black text-center">{t.auto_advance_label(autoAdv)}</p>
+            <input type="range" min={0} max={10} step={1} value={autoAdv} onChange={e => { setAutoAdv(+e.target.value); upd({ autoAdvanceDelay: +e.target.value }); }} className="w-full mt-1 accent-yellow-400" />
+          </div>
+        </div>
 
         {/* BIG Start button */}
         <button onClick={start} disabled={nonHost.length < 1}
@@ -490,7 +487,7 @@ function PlayerLobby({ state, roomId, myId, onLeave }: { state: RoomStateDTO; ro
     });
   };
 
-  const { category, totalRounds, timeLimit, gameMode, autoAdvanceDelay } = state.settings;
+  const { category, totalRounds, timeLimit, gameMode, autoAdvanceDelay, inputMode } = state.settings;
 
   return (
     <Sky>
@@ -539,7 +536,7 @@ function PlayerLobby({ state, roomId, myId, onLeave }: { state: RoomStateDTO; ro
           </div>
         </div>
 
-        {/* Game settings (read-only) */}
+        {/* Game settings (read-only) — uniform 3×2 grid */}
         <div className="sky-card p-4 rounded-[2rem]">
           <p className="text-white/70 text-sm font-black uppercase tracking-widest text-center mb-3">{t.settings}</p>
           <div className="grid grid-cols-3 gap-2">
@@ -555,14 +552,22 @@ function PlayerLobby({ state, roomId, myId, onLeave }: { state: RoomStateDTO; ro
               <span className="text-3xl">⏱️</span>
               <span className="text-white text-xs font-black kid-label">{t.time_label(timeLimit)}</span>
             </div>
-          </div>
-          <div className="flex justify-center gap-2 mt-2 flex-wrap">
-            <span className="bg-white/15 rounded-xl px-3 py-1 text-white text-xs font-black kid-label">
-              {gameMode === 'standard' ? t.mode_standard : gameMode === 'teams' ? t.mode_teams : t.mode_elimination}
-            </span>
-            <span className="bg-white/15 rounded-xl px-3 py-1 text-white text-xs font-black kid-label">
-              {t.auto_advance_label(autoAdvanceDelay ?? 0)}
-            </span>
+            <div className="bg-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span className="text-3xl">{gameMode === 'teams' ? '👥' : gameMode === 'elimination' ? '💀' : '🎮'}</span>
+              <span className="text-white text-xs font-black text-center kid-label leading-tight">
+                {(gameMode === 'elimination' ? t.mode_elimination : gameMode === 'teams' ? t.mode_teams : t.mode_standard).replace(/^\S+\s/, '')}
+              </span>
+            </div>
+            <div className="bg-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span className="text-3xl">⏩</span>
+              <span className="text-white text-xs font-black text-center kid-label leading-tight">{t.auto_advance_label(autoAdvanceDelay ?? 0)}</span>
+            </div>
+            <div className="bg-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+              <span className="text-3xl">{(inputMode ?? 'buttons') === 'typed' ? '⌨️' : '🔲'}</span>
+              <span className="text-white text-xs font-black text-center kid-label leading-tight">
+                {((inputMode ?? 'buttons') === 'typed' ? t.mode_typed : t.mode_buttons).replace(/^\S+\s/, '')}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -836,7 +841,8 @@ export default function RoomPage() {
   const router = useRouter();
   const t = useT();
   const { myId, myName, setMyId, setRoomState, roomState } = useGameStore();
-  const [state, setState] = useState<RoomStateDTO | null>(roomState);
+  const storeState = roomState?.roomId === roomId ? roomState : null;
+  const [state, setState] = useState<RoomStateDTO | null>(storeState);
   const [disconnected, setDisconnected] = useState(false);
 
   useRoomSetup(roomId, () => router.push('/'));
@@ -844,23 +850,31 @@ export default function RoomPage() {
   // Effect 2: socket event listeners — safe to re-register on re-render
   useEffect(() => {
     const socket = getSocket();
-    const onS = (s: RoomStateDTO) => { setState(s); setRoomState(s); };
+    const onS = (s: RoomStateDTO) => { if (s.roomId !== roomId) return; setState(s); setRoomState(s); };
     const onD = () => setDisconnected(true);
     const onC = () => { setDisconnected(false); setMyId(socket.id!); };
     const onErr = ({ message }: { message: string }) => { toast.error(message); router.push('/'); };
+    const onClosed = ({ message }: { message: string }) => {
+      localStorage.removeItem(`rct:${roomId}`);
+      toast.error(message);
+      router.push('/?screen=multi');
+    };
     socket.on('room:state', onS);
     socket.on('disconnect', onD);
     socket.on('connect', onC);
     socket.on('error:event', onErr);
+    socket.on('room:closed', onClosed);
     return () => {
       socket.off('room:state', onS);
       socket.off('disconnect', onD);
       socket.off('connect', onC);
       socket.off('error:event', onErr);
+      socket.off('room:closed', onClosed);
     };
-  }, [setMyId, setRoomState, router]);
+  }, [setMyId, setRoomState, router, roomId]);
 
   const leave = () => { getSocket().emit('room:leave', { roomId }); localStorage.removeItem(`rct:${roomId}`); router.push('/'); };
+  const closeRoom = () => { getSocket().emit('room:close', { roomId }); localStorage.removeItem(`rct:${roomId}`); router.push('/'); };
 
   if (!state) {
     return (
@@ -880,6 +894,6 @@ export default function RoomPage() {
 
   const eid = myId || getSocket().id || '';
   const amHost = state.hostId === eid;
-  if (state.status === 'LOBBY') return amHost ? <HostLobby state={state} roomId={roomId} onLeave={leave} /> : <PlayerLobby state={state} roomId={roomId} myId={eid} onLeave={leave} />;
-  return amHost ? <HostGame state={state} roomId={roomId} onLeave={leave} /> : <PlayerGame state={state} roomId={roomId} myId={eid} onLeave={leave} disconnected={disconnected} />;
+  if (state.status === 'LOBBY') return amHost ? <HostLobby state={state} roomId={roomId} onLeave={closeRoom} /> : <PlayerLobby state={state} roomId={roomId} myId={eid} onLeave={leave} />;
+  return amHost ? <HostGame state={state} roomId={roomId} onLeave={closeRoom} /> : <PlayerGame state={state} roomId={roomId} myId={eid} onLeave={leave} disconnected={disconnected} />;
 }

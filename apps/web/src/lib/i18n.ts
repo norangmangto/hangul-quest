@@ -76,6 +76,7 @@ const T = {
     waiting_players: 'Waiting for players to join...',
     start_game: '🎮 Start Game!',
     close_room: '✕ Close Room',
+    room_closed_by_host: 'The host closed the room',
 
     // Room — lobby (player)
     hosted_by: (name: string) => `Hosted by ${name}`,
@@ -191,6 +192,7 @@ const T = {
     waiting_players: '플레이어를 기다리는 중...',
     start_game: '🎮 게임 시작!',
     close_room: '✕ 방 닫기',
+    room_closed_by_host: '호스트가 방을 닫았습니다',
 
     hosted_by: (name: string) => `호스트: ${name}`,
     waiting_start: '호스트가 시작하기를 기다리는 중...',
@@ -305,6 +307,7 @@ const T = {
     waiting_players: 'Warte auf Spieler...',
     start_game: '🎮 Spiel starten!',
     close_room: '✕ Raum schließen',
+    room_closed_by_host: 'Der Gastgeber hat den Raum geschlossen',
 
     hosted_by: (name: string) => `Gastgeber: ${name}`,
     waiting_start: 'Warte darauf, dass der Gastgeber startet...',
