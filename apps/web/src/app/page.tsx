@@ -114,10 +114,19 @@ function HomeContent() {
         <LangPill />
       </div>
 
-      {/* Logo */}
+      {/* Logo / mode title */}
       <div className="relative z-10 text-center pt-2 pb-4">
-        <div className="text-[5.5rem] leading-none bird-bob inline-block select-none">🐦</div>
-        <h1 className="text-6xl font-black text-white kid-title leading-tight">한글 퀘스트</h1>
+        {screen === 'menu' ? (
+          <>
+            <div className="text-[5.5rem] leading-none bird-bob inline-block select-none">🐦</div>
+            <h1 className="text-6xl font-black text-white kid-title leading-tight">한글 퀘스트</h1>
+          </>
+        ) : (
+          <>
+            <div className="text-[5.5rem] leading-none bird-bob inline-block select-none">🐣</div>
+            <h1 className="text-5xl font-black text-white kid-title leading-tight">{t.multi_play}</h1>
+          </>
+        )}
       </div>
 
       {/* ── MENU: Solo / Multi ── */}

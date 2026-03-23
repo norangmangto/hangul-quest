@@ -2,7 +2,7 @@ export type GameCategory =
   | 'KOREAN_WORDS'
   | 'HANGUL_LETTERS'
   | 'KOREAN_VERBS'
-  | 'KOREAN_TO_ENGLISH'
+  | 'NATIVE_NUMBERS'
   | 'KOREAN_NUMBERS'
   | 'KOREAN_SENTENCES';
 
@@ -36,7 +36,7 @@ export interface PublicQuestion {
   promptType: 'emoji' | 'hangul' | 'romanization' | 'text';
   categoryHint: string;
   options: string[];
-  hint?: string; // shown after answer reveal
+  hintKey?: string; // i18n key — looked up on the client
 }
 
 export interface RoomStateDTO {

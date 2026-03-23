@@ -6,6 +6,7 @@ import { generatePracticeQuestions, type PracticeQuestion } from '../../lib/prac
 import { getWeakSpots, recordWrong } from '../../lib/weakSpots';
 import { playCorrect, playWrong } from '../../lib/sounds';
 import { useLangStore, useT, type Lang } from '../../lib/i18n';
+import { CATEGORIES, type Category } from '../../lib/categories';
 
 function LangPill() {
   const { lang, setLang, hydrate } = useLangStore();
@@ -26,8 +27,6 @@ function LangPill() {
     </div>
   );
 }
-
-type Category = 'KOREAN_WORDS' | 'HANGUL_LETTERS' | 'KOREAN_VERBS' | 'KOREAN_TO_ENGLISH' | 'KOREAN_NUMBERS' | 'KOREAN_SENTENCES';
 
 // Big vibrant answer colors
 const ANSWER_COLORS = [
@@ -121,14 +120,19 @@ export default function PracticePage() {
     else { setCurrent(c => c + 1); setSelected(null); setRevealed(false); }
   };
 
-  const CAT_CONFIG: { id: Category; emoji: string; label: string; color: string; delay: string }[] = [
-    { id: 'KOREAN_WORDS',      emoji: '🇰🇷', label: t.cat_korean_words,    color: 'from-rose-400 to-red-600',       delay: '0s' },
-    { id: 'HANGUL_LETTERS',    emoji: '🔤',  label: t.cat_hangul_letters,  color: 'from-sky-400 to-blue-600',       delay: '0.3s' },
-    { id: 'KOREAN_VERBS',      emoji: '🏃',  label: '🏃 Korean Verbs',     color: 'from-emerald-400 to-green-600',  delay: '0.6s' },
-    { id: 'KOREAN_TO_ENGLISH', emoji: '📝',  label: '📝 Korean → English', color: 'from-violet-400 to-purple-600',  delay: '0.9s' },
-    { id: 'KOREAN_NUMBERS',    emoji: '🔢',  label: '🔢 Korean Numbers',   color: 'from-amber-400 to-orange-500',   delay: '1.2s' },
-    { id: 'KOREAN_SENTENCES',  emoji: '💬',  label: '💬 Sentences',        color: 'from-teal-400 to-cyan-600',      delay: '1.5s' },
-  ];
+  const CAT_EXTRAS: Record<string, { color: string; delay: string }> = {
+    HANGUL_LETTERS:    { color: 'from-sky-400 to-blue-600',      delay: '0s' },
+    KOREAN_WORDS:      { color: 'from-rose-400 to-red-600',      delay: '0.3s' },
+    KOREAN_VERBS:      { color: 'from-emerald-400 to-green-600', delay: '0.6s' },
+    KOREAN_NUMBERS:    { color: 'from-amber-400 to-orange-500',  delay: '0.9s' },
+    NATIVE_NUMBERS:    { color: 'from-violet-400 to-purple-600', delay: '1.2s' },
+    KOREAN_SENTENCES:  { color: 'from-teal-400 to-cyan-600',     delay: '1.5s' },
+  };
+  const CAT_CONFIG = CATEGORIES.map(c => ({
+    ...c,
+    label: t.cat_label(c.id),
+    ...CAT_EXTRAS[c.id],
+  }));
 
   // ── Category select ────────────────────────────────────────────────────────
   if (!category) {
@@ -141,8 +145,8 @@ export default function PracticePage() {
         </div>
 
         <div className="relative z-10 text-center py-3">
-          <div className="text-[4rem] leading-none bird-bob inline-block select-none">📖</div>
-          <h2 className="text-3xl font-black text-white kid-title mt-1">{t.solo_practice}</h2>
+          <div className="text-[4rem] leading-none bird-bob inline-block select-none">🐦</div>
+          <h2 className="text-3xl font-black text-white kid-title mt-1">{t.single_play}</h2>
         </div>
 
         {/* 3×2 category grid */}
@@ -156,10 +160,10 @@ export default function PracticePage() {
               <span className="text-5xl leading-none select-none" style={{ animation: `birdBob 2.2s ease-in-out infinite`, animationDelay: c.delay }}>{c.emoji}</span>
               <span className="text-sm font-black text-white kid-label text-center px-3 leading-tight">{c.label.replace(/^\S+\s/, '')}</span>
               {weakCats.has(c.id) && (
-                <button onClick={e => { e.stopPropagation(); start(c.id, true); }}
-                  className="bg-yellow-400 text-slate-900 font-black text-xs px-3 py-1 rounded-full mt-1 active:scale-95 transition-all">
+                <div role="button" onClick={e => { e.stopPropagation(); start(c.id, true); }}
+                  className="bg-yellow-400 text-slate-900 font-black text-xs px-3 py-1 rounded-full mt-1 active:scale-95 transition-all cursor-pointer">
                   🔴 Weak Spots
-                </button>
+                </div>
               )}
             </button>
           ))}
@@ -233,7 +237,7 @@ export default function PracticePage() {
 
       {/* Question */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-3 gap-3">
-        <span className="sky-card rounded-full px-5 py-2 text-white/90 text-base font-black">{q.categoryHint}</span>
+        <span className="sky-card rounded-full px-5 py-2 text-white/90 text-base font-black">{t.cat_hint(category!)}</span>
 
         {q.promptType === 'text' ? (
           <div className="bubble-card px-8 py-6 max-w-sm w-full text-center">
@@ -247,7 +251,7 @@ export default function PracticePage() {
           <div className="text-center pop-in">
             <p className="text-white/70 text-sm font-black uppercase tracking-widest">{t.correct_answer}</p>
             <p className="text-white text-5xl font-black kid-label mt-1">{q.answer}</p>
-            {q.hint && <p className="text-white/50 text-base mt-1">{q.hint}</p>}
+            {q.hintKey && t.hints[q.hintKey] && <p className="text-white/50 text-base mt-1">{t.hints[q.hintKey]}</p>}
           </div>
         )}
       </div>

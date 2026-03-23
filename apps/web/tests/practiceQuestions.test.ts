@@ -9,7 +9,7 @@ describe('generatePracticeQuestions — all 6 categories', () => {
     'KOREAN_WORDS',
     'HANGUL_LETTERS',
     'KOREAN_VERBS',
-    'KOREAN_TO_ENGLISH',
+    'NATIVE_NUMBERS',
     'KOREAN_NUMBERS',
     'KOREAN_SENTENCES',
   ] as const;

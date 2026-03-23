@@ -397,7 +397,7 @@ export class RoomManager {
   updateSettings(roomId: string, requesterId: string, settings: Partial<GameSettings>): void {
     const room = this.rooms.get(roomId);
     if (!room || room.hostId !== requesterId || room.status !== 'LOBBY') return;
-    const VALID_CATEGORIES = new Set(['KOREAN_WORDS','HANGUL_LETTERS','KOREAN_VERBS','KOREAN_TO_ENGLISH','KOREAN_NUMBERS','KOREAN_SENTENCES']);
+    const VALID_CATEGORIES = new Set(['KOREAN_WORDS','HANGUL_LETTERS','KOREAN_VERBS','NATIVE_NUMBERS','KOREAN_NUMBERS','KOREAN_SENTENCES']);
     const VALID_MODES = new Set(['standard','teams','elimination']);
     const validated: Partial<GameSettings> = {};
     if (settings.category !== undefined && VALID_CATEGORIES.has(settings.category)) validated.category = settings.category;

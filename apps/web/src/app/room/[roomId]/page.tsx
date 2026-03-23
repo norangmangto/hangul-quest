@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { playCorrect, playRoundEnd, playGameOver, playTimerTick } from '../../../lib/sounds';
 import { recordWrong } from '../../../lib/weakSpots';
 import { useT, useLangStore, type Lang } from '../../../lib/i18n';
+import { CATEGORIES, CATEGORY_EMOJIS } from '../../../lib/categories';
 
 function LangPill() {
   const { lang, setLang } = useLangStore();
@@ -248,14 +249,6 @@ function HostLobby({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: st
   const copy = () => { navigator.clipboard.writeText(`${window.location.origin}/?code=${state.roomCode}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); };
 
   const nonHost = state.players.filter(p => !p.isHost);
-  const CATS: { id: GameSettings['category']; emoji: string }[] = [
-    { id: 'KOREAN_WORDS', emoji: '🇰🇷' },
-    { id: 'HANGUL_LETTERS', emoji: '🔤' },
-    { id: 'KOREAN_VERBS', emoji: '🏃' },
-    { id: 'KOREAN_TO_ENGLISH', emoji: '📝' },
-    { id: 'KOREAN_NUMBERS', emoji: '🔢' },
-    { id: 'KOREAN_SENTENCES', emoji: '📖' },
-  ];
 
   return (
     <Sky>
@@ -307,7 +300,7 @@ function HostLobby({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: st
           <div>
             <p className="text-white/70 text-sm font-black uppercase tracking-widest mb-2 text-center">{t.category}</p>
             <div className="grid grid-cols-3 gap-2">
-              {CATS.map(c => (
+              {CATEGORIES.map(c => (
                 <button key={c.id} onClick={() => { setCat(c.id); upd({ category: c.id }); }}
                   className={`py-2 px-2 rounded-2xl font-black gummy-btn transition-all flex flex-row items-center justify-center gap-2 ${cat === c.id ? 'bg-yellow-400 text-slate-900 ring-2 ring-yellow-300' : 'bg-white/15 text-white'}`}>
                   <span className="text-2xl leading-none">{c.emoji}</span>
@@ -405,7 +398,7 @@ function HostGame({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: str
         <div className="flex-1 flex flex-col items-center justify-center gap-4">
           {!isOver && q && (
             <>
-              <span className="sky-card rounded-full px-5 py-2 text-white/80 text-base font-black">{q.categoryHint}</span>
+              <span className="sky-card rounded-full px-5 py-2 text-white/80 text-base font-black">{t.subcat_hints[q.categoryHint] ?? q.categoryHint}</span>
               {q.promptType === 'text'
                 ? <div className="bubble-card px-8 py-6 text-center w-full max-w-sm"><p className="text-slate-800 text-4xl font-black">{q.prompt}</p></div>
                 : <div className={`text-[9rem] leading-none select-none transition-all ${isResult ? 'opacity-50 scale-90' : 'drop-shadow-2xl'}`}>{q.prompt}</div>
@@ -458,10 +451,6 @@ function HostGame({ state, roomId, onLeave }: { state: RoomStateDTO; roomId: str
 
 // ─── Player Lobby ─────────────────────────────────────────────────────────────
 
-const CAT_EMOJIS: Record<string, string> = {
-  KOREAN_WORDS: '🇰🇷', HANGUL_LETTERS: '🔤', KOREAN_VERBS: '🏃',
-  KOREAN_TO_ENGLISH: '📝', KOREAN_NUMBERS: '🔢', KOREAN_SENTENCES: '📖',
-};
 
 function PlayerLobby({ state, roomId, myId, onLeave }: { state: RoomStateDTO; roomId: string; myId: string; onLeave: () => void }) {
   const socket = getSocket();
@@ -541,7 +530,7 @@ function PlayerLobby({ state, roomId, myId, onLeave }: { state: RoomStateDTO; ro
           <p className="text-white/70 text-sm font-black uppercase tracking-widest text-center mb-3">{t.settings}</p>
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
-              <span className="text-3xl">{CAT_EMOJIS[category] ?? '📖'}</span>
+              <span className="text-3xl">{CATEGORY_EMOJIS[category as keyof typeof CATEGORY_EMOJIS] ?? '📖'}</span>
               <span className="text-white text-xs font-black text-center kid-label leading-tight">{t.cat_label(category).replace(/^\S+\s/, '')}</span>
             </div>
             <div className="bg-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
@@ -758,7 +747,7 @@ function PlayerGame({ state, roomId, myId, onLeave, disconnected }: {
       <div className="relative z-10 flex flex-col items-center justify-center px-4 py-2 gap-3" style={{ flex: '0 0 auto' }}>
         {q && (
           <>
-            <span className="sky-card rounded-full px-5 py-2 text-white/80 text-base font-black kid-label">{q.categoryHint}</span>
+            <span className="sky-card rounded-full px-5 py-2 text-white/80 text-base font-black kid-label">{t.subcat_hints[q.categoryHint] ?? q.categoryHint}</span>
             {q.promptType === 'text'
               ? <div className="bubble-card px-6 py-5 w-full max-w-sm text-center"><p className="text-slate-800 text-4xl font-black">{q.prompt}</p></div>
               : <div className="text-[9rem] leading-none select-none drop-shadow-2xl">{q.prompt}</div>
@@ -777,7 +766,7 @@ function PlayerGame({ state, roomId, myId, onLeave, disconnected }: {
                   <div className="mt-3">
                     <p className="text-white/60 text-sm font-black uppercase tracking-widest">{t.correct_answer}</p>
                     <p className="text-white text-5xl font-black kid-title mt-1">{state.correctAnswer}</p>
-                    {q.hint && <p className="text-white/50 text-base mt-1">{q.hint}</p>}
+                    {q.hintKey && t.hints[q.hintKey] && <p className="text-white/50 text-base mt-1">{t.hints[q.hintKey]}</p>}
                     <button onClick={() => speakKorean(state.correctAnswer ?? '')} className="mt-1 text-white/50 hover:text-white text-base font-black transition-colors">{t.pronounce}</button>
                   </div>
                 )}
